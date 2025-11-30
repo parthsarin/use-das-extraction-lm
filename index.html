@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>DAS Extraction API Interface</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"
+            rel="stylesheet"
+        />
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+    </head>
+    <body class="bg-gray-100 min-h-screen py-8">
+        <div class="container mx-auto px-4 max-w-4xl">
+            <h1 class="text-3xl font-bold text-gray-800 mb-8 text-center">
+                DAS Extraction API Interface
+            </h1>
+
+            <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+                <h2 class="text-xl font-semibold text-gray-700 mb-4">
+                    API Request Configuration
+                </h2>
+
+                <form id="apiForm" class="space-y-6">
+                    <!-- Base URL Display -->
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Base URL</label
+                        >
+                        <div class="bg-gray-50 p-3 rounded-md border">
+                            <code class="text-sm text-gray-600"
+                                >https://dataseer--das-extraction-extract-das.modal.run</code
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Method Display -->
+                    <div>
+                        <label
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                            >Method</label
+                        >
+                        <div class="bg-gray-50 p-3 rounded-md border">
+                            <code class="text-sm text-gray-600">POST</code>
+                        </div>
+                    </div>
+
+                    <!-- Article File Upload -->
+                    <div>
+                        <label
+                            for="articleFile"
+                            class="block text-sm font-medium text-gray-700 mb-2"
+                        >
+                            Article File (PDF)
+                            <span class="text-red-500">*</span>
+                        </label>
+                        <input
+                            type="file"
+                            id="articleFile"
+                            name="articleFile"
+                            accept=".pdf"
+                            required
+                            class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                        />
+                    </div>
+
+                    <!-- API Key -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label
+                                for="apiKey"
+                                class="block text-sm font-medium text-gray-700"
+                            >
+                                API Key <span class="text-red-500">*</span>
+                            </label>
+                            <button
+                                type="button"
+                                id="hideApiKeyBtn"
+                                class="hidden text-sm text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                                Hide Key
+                            </button>
+                        </div>
+                        <input
+                            type="text"
+                            id="apiKey"
+                            name="apiKey"
+                            required
+                            placeholder="Enter your API key"
+                            class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-mono"
+                        />
+                        <div
+                            id="hiddenApiKeyMessage"
+                            class="hidden mt-2 text-sm text-gray-600 italic"
+                        >
+                            API key is hidden for screen sharing
+                            <button
+                                type="button"
+                                id="showApiKeyBtn"
+                                class="ml-2 text-blue-600 hover:text-blue-800 font-medium"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="flex gap-4">
+                        <button
+                            type="submit"
+                            id="submitBtn"
+                            class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md transition duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <span id="submitText">Send Request</span>
+                            <span id="loadingSpinner" class="hidden ml-2">
+                                <svg
+                                    class="animate-spin h-4 w-4 inline"
+                                    fill="none"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <circle
+                                        class="opacity-25"
+                                        cx="12"
+                                        cy="12"
+                                        r="10"
+                                        stroke="currentColor"
+                                        stroke-width="4"
+                                    ></circle>
+                                    <path
+                                        class="opacity-75"
+                                        fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                    ></path>
+                                </svg>
+                            </span>
+                        </button>
+                        <button
+                            type="button"
+                            id="clearBtn"
+                            class="bg-gray-500 hover:bg-gray-600 text-white font-medium py-2 px-4 rounded-md transition duration-200"
+                        >
+                            Clear Response
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Response Section -->
+            <div id="responseSection" class="hidden bg-white rounded-lg shadow-md p-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-semibold text-gray-700">
+                        API Response
+                    </h2>
+                    <div id="timerDisplay" class="text-sm text-gray-500">
+                        <span>Request time: </span>
+                        <span id="timerText" class="font-mono">0s</span>
+                    </div>
+                </div>
+
+                <!-- Extracted DAS Display -->
+                <div class="mb-6">
+                    <h3 class="text-lg font-semibold text-gray-700 mb-3">
+                        Extracted Data Availability Statement
+                    </h3>
+                    <div
+                        id="extractedDAS"
+                        class="bg-blue-50 border border-blue-200 rounded-md p-4 min-h-24"
+                    >
+                        <div id="dasContent" class="text-gray-800 text-base leading-relaxed whitespace-pre-wrap"></div>
+                        <div id="noDAS" class="text-gray-500 italic">
+                            No data availability statement found in the manuscript.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Collapsible Prompt Section -->
+                <details class="mb-4">
+                    <summary class="cursor-pointer text-sm font-medium text-gray-700 hover:text-gray-900 select-none">
+                        <span class="inline-block mr-2">▶</span> View Full Prompt
+                    </summary>
+                    <div class="mt-3 bg-gray-50 rounded-md p-4 border border-gray-200">
+                        <pre id="promptContent" class="text-xs text-gray-700 whitespace-pre-wrap font-mono leading-relaxed overflow-x-auto"></pre>
+                    </div>
+                </details>
+
+                <!-- Raw JSON Toggle -->
+                <div class="mt-4">
+                    <button
+                        type="button"
+                        id="toggleRawJsonBtn"
+                        class="text-sm text-gray-600 hover:text-gray-800 font-medium"
+                    >
+                        <span class="inline-block mr-1">▶</span> Show Raw JSON Response
+                    </button>
+                    <div id="rawJsonContainer" class="hidden mt-3 bg-gray-900 rounded-md p-4">
+                        <pre id="rawJsonContent" class="language-json text-sm"><code class="language-json"></code></pre>
+                    </div>
+                </div>
+
+                <!-- Error Container -->
+                <div
+                    id="errorContainer"
+                    class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-md"
+                >
+                    <div class="flex items-start">
+                        <div class="flex-shrink-0">
+                            <svg
+                                class="h-5 w-5 text-red-400"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="2"
+                                    d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                                />
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">
+                                Error
+                            </h3>
+                            <div
+                                id="errorMessage"
+                                class="mt-2 text-sm text-red-700"
+                            ></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="script.js"></script>
+    </body>
+</html>
